@@ -1,0 +1,46 @@
+# All-in-One VibeVoice TTS Docker Image
+# Everything included: model, code, dependencies
+FROM nvcr.io/nvidia/pytorch:24.07-py3
+
+# Set working directory
+WORKDIR /app
+
+# Copy application code
+COPY . /app/
+
+# Install Python dependencies in one layer
+RUN pip install --no-cache-dir -e . && \
+    pip install --no-cache-dir flash-attn --no-build-isolation && \
+    pip install --no-cache-dir psutil && \
+    rm -rf /root/.cache/pip
+
+# Download and embed model into image
+RUN python -c "from huggingface_hub import snapshot_download; \
+    snapshot_download('microsoft/VibeVoice-Realtime-0.5B', \
+    local_dir='/app/models/VibeVoice-Realtime-0.5B')" && \
+    echo "Model downloaded and embedded in image"
+
+# GPU and Performance optimizations
+ENV OPTIMIZE_FOR_SPEED=1 \
+    CUDA_LAUNCH_BLOCKING=0 \
+    TORCH_CUDNN_V8_API_ENABLED=1 \
+    OMP_NUM_THREADS=4 \
+    MKL_NUM_THREADS=4 \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
+# Model and service configuration
+ENV MODEL_PATH=/app/models/VibeVoice-Realtime-0.5B \
+    MODEL_DEVICE=cuda \
+    PYTHONUNBUFFERED=1
+
+# Expose service port
+EXPOSE 8765
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD python -c "import requests; requests.get('http://localhost:8765/', timeout=5)" || exit 1
+
+# Start service
+CMD ["python", "demo/vibevoice_realtime_demo.py", \
+     "--model_path", "/app/models/VibeVoice-Realtime-0.5B", \
+     "--port", "8765"]

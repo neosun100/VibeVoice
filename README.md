@@ -1,28 +1,45 @@
 <div align="center">
 
-## 🎙️ VibeVoice: Open-Source Frontier Voice AI
+# 🎙️ VibeVoice
 
-[![English](https://img.shields.io/badge/Language-English-blue)](#english) [![中文](https://img.shields.io/badge/语言-中文-red)](#中文) [![日本語](https://img.shields.io/badge/言語-日本語-green)](#日本語) [![한국어](https://img.shields.io/badge/언어-한국어-orange)](#한국어)
+### Open-Source Real-Time Text-to-Speech with Streaming Input
 
-[![Project Page](https://img.shields.io/badge/Project-Page-blue?logo=microsoft)](https://microsoft.github.io/VibeVoice)
-[![Hugging Face](https://img.shields.io/badge/HuggingFace-Collection-orange?logo=huggingface)](https://huggingface.co/collections/microsoft/vibevoice-68a2ef24a875c44be47b034f)
-[![Technical Report](https://img.shields.io/badge/Technical-Report-red?logo=adobeacrobatreader)](https://arxiv.org/pdf/2508.19205)
-[![Docker Hub](https://img.shields.io/badge/Docker-Hub-blue?logo=docker)](https://hub.docker.com/r/neosun/vibevoice-allinone)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![Docker](https://img.shields.io/badge/docker-ready-brightgreen.svg)](https://hub.docker.com/r/neosun/vibevoice-allinone)
+[![HuggingFace](https://img.shields.io/badge/🤗-Models-yellow)](https://huggingface.co/collections/microsoft/vibevoice-68a2ef24a875c44be47b034f)
+
+[English](README.md) | [简体中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JP.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Figures/VibeVoice_logo_white.png">
+  <img src="Figures/VibeVoice_logo.png" alt="VibeVoice Logo" width="400">
+</picture>
+
+**VibeVoice** is a cutting-edge framework for generating **expressive**, **long-form**, **multi-speaker** conversational audio from text, developed by Microsoft Research.
+
+[🌐 Project Page](https://microsoft.github.io/VibeVoice) | [📄 Technical Report](https://arxiv.org/pdf/2508.19205) | [🤗 Models](https://huggingface.co/collections/microsoft/vibevoice-68a2ef24a875c44be47b034f) | [🐳 Docker Hub](https://hub.docker.com/r/neosun/vibevoice-allinone)
 
 </div>
 
 ---
 
-# English
+## ✨ Features
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Figures/VibeVoice_logo_white.png">
-  <img src="Figures/VibeVoice_logo.png" alt="VibeVoice Logo" width="300">
-</picture>
-</div>
+- 🚀 **Ultra-Low Latency**: ~300ms first audio chunk latency
+- 📝 **Streaming Text Input**: Real-time TTS with incremental text processing
+- 🎭 **Multi-Speaker Support**: Up to 4 distinct speakers in long-form models
+- ⏱️ **Long-Form Generation**: Generate up to 90 minutes of continuous speech
+- 🎵 **High Quality**: 24kHz, 16-bit PCM audio output
+- 🔌 **WebSocket API**: Real-time streaming interface
+- 🐳 **Docker Ready**: One-command deployment with GPU support
+- 🌍 **Multi-Language**: English and Chinese support
 
-## 🚀 Quick Start with Docker (Recommended)
+---
+
+## 🚀 Quick Start
+
+### Method 1: Docker (Recommended)
 
 The easiest way to run VibeVoice is using our all-in-one Docker image:
 
@@ -30,31 +47,86 @@ The easiest way to run VibeVoice is using our all-in-one Docker image:
 # Pull the image
 docker pull neosun/vibevoice-allinone:latest
 
-# Run with GPU support (all IPs accessible)
-docker run -d --name vibevoice --gpus all -p 0.0.0.0:8765:8765 neosun/vibevoice-allinone:latest
+# Run with GPU support
+docker run -d \
+  --name vibevoice \
+  --gpus all \
+  -p 8765:8765 \
+  neosun/vibevoice-allinone:latest
+
+# Or use Docker Compose
+docker-compose -f docker-compose.allinone.yml up -d
 ```
 
 **Access the service:**
-- Web Interface: `http://your-server-ip:8765`
-- WebSocket API: `ws://your-server-ip:8765/stream`
-- Config API: `http://your-server-ip:8765/config`
+- 🌐 Web Interface: `http://localhost:8765`
+- 🔌 WebSocket API: `ws://localhost:8765/stream`
+- ⚙️ Config API: `http://localhost:8765/config`
 
 **Requirements:**
-- NVIDIA GPU with CUDA support
-- Docker with NVIDIA Container Toolkit
-- At least 8GB GPU memory
+- Docker 20.10+
+- NVIDIA Docker Runtime (for GPU support)
+- NVIDIA GPU with 8GB+ VRAM (or CPU mode)
 
-**What's included:**
-- VibeVoice-Realtime-0.5B model (pre-downloaded)
-- All dependencies and optimizations
-- 7 voice presets
-- WebSocket server for real-time TTS
+### Method 2: Direct Installation
 
-## 📡 API Usage
+#### Prerequisites
+- Python 3.9 or higher
+- CUDA 11.8+ (for GPU support)
+- 8GB+ GPU memory (or CPU mode)
+
+#### Installation Steps
+
+```bash
+# Clone the repository
+git clone https://github.com/neosun100/VibeVoice.git
+cd VibeVoice
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -e .
+pip install flash-attn --no-build-isolation  # Optional, for faster inference
+
+# Download model (automatic on first run)
+python -c "from huggingface_hub import snapshot_download; \
+    snapshot_download('microsoft/VibeVoice-Realtime-0.5B', \
+    local_dir='./models/VibeVoice-Realtime-0.5B')"
+```
+
+#### Run the Service
+
+```bash
+# Start WebSocket server
+python demo/vibevoice_realtime_demo.py \
+  --model_path ./models/VibeVoice-Realtime-0.5B \
+  --port 8765
+
+# Or run with custom settings
+python demo/vibevoice_realtime_demo.py \
+  --model_path ./models/VibeVoice-Realtime-0.5B \
+  --device cuda \
+  --port 8765 \
+  --host 0.0.0.0
+```
+
+**Verify Installation:**
+```bash
+# Check service health
+curl http://localhost:8765/config
+
+# Expected output: List of available voices
+```
+
+---
+
+## 📖 Usage Examples
 
 ### WebSocket API
 
-Connect to `ws://your-server-ip:8765/stream` with query parameters:
+#### Python Example
 
 ```python
 import asyncio
@@ -62,37 +134,77 @@ import websockets
 import json
 from urllib.parse import urlencode
 
-async def test_tts():
+async def text_to_speech():
     params = {
-        "text": "Hello, this is VibeVoice speaking.",
-        "voice": "en-Carter_man",  # Available voices: see /config
-        "cfg": "1.5",              # Classifier-free guidance scale
-        "steps": "5"               # Inference steps
+        "text": "Hello, this is VibeVoice speaking. I can generate natural speech in real-time.",
+        "voice": "en-Carter_man",
+        "cfg": "1.5",
+        "steps": "5"
     }
-    uri = f'ws://your-server-ip:8765/stream?{urlencode(params)}'
+    uri = f'ws://localhost:8765/stream?{urlencode(params)}'
     
+    audio_chunks = []
     async with websockets.connect(uri) as ws:
         async for message in ws:
             if isinstance(message, bytes):
                 # Audio data (16-bit PCM, 24kHz)
+                audio_chunks.append(message)
                 print(f"Received audio chunk: {len(message)} bytes")
             elif isinstance(message, str):
                 data = json.loads(message)
                 if data.get("type") == "done":
                     print("Generation complete!")
                     break
+    
+    # Save audio to file
+    import wave
+    with wave.open("output.wav", "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(b''.join(audio_chunks))
 
-asyncio.run(test_tts())
+asyncio.run(text_to_speech())
+```
+
+#### JavaScript Example
+
+```javascript
+const ws = new WebSocket('ws://localhost:8765/stream?text=Hello%20World&voice=en-Carter_man');
+
+const audioChunks = [];
+
+ws.onmessage = (event) => {
+  if (event.data instanceof Blob) {
+    // Audio data
+    audioChunks.push(event.data);
+    console.log('Received audio chunk');
+  } else {
+    // JSON message
+    const data = JSON.parse(event.data);
+    if (data.type === 'done') {
+      console.log('Generation complete!');
+      playAudio(audioChunks);
+    }
+  }
+};
+
+function playAudio(chunks) {
+  const audioBlob = new Blob(chunks, { type: 'audio/wav' });
+  const audioUrl = URL.createObjectURL(audioBlob);
+  const audio = new Audio(audioUrl);
+  audio.play();
+}
 ```
 
 ### Available Voices
 
 Query available voices:
 ```bash
-curl http://your-server-ip:8765/config
+curl http://localhost:8765/config
 ```
 
-Response:
+**Response:**
 ```json
 {
   "voices": [
@@ -108,347 +220,244 @@ Response:
 }
 ```
 
-### Testing with curl + websocat
+### Command Line Testing
 
 ```bash
-# Install websocat
-# Ubuntu/Debian: apt install websocat
-# macOS: brew install websocat
-
-# Test WebSocket connection
+# Using websocat (install: apt install websocat / brew install websocat)
 echo '{"text":"Hello World","voice":"en-Carter_man"}' | \
-  websocat "ws://your-server-ip:8765/stream?text=Hello%20World&voice=en-Carter_man"
+  websocat "ws://localhost:8765/stream?text=Hello%20World&voice=en-Carter_man" > output.wav
+
+# Using curl + wscat
+wscat -c "ws://localhost:8765/stream?text=Hello%20World&voice=en-Carter_man"
 ```
-
-## 📰 News
-
-**2025-12-07:** 🐳 Released all-in-one Docker image on Docker Hub for easy deployment.
-
-**2025-12-03:** 📣 Open-sourced [VibeVoice‑Realtime‑0.5B](docs/vibevoice-realtime-0.5b.md), a real‑time text‑to‑speech model supporting streaming text input and robust long-form speech generation.
-
-## Overview
-
-VibeVoice is a novel framework for generating **expressive**, **long-form**, **multi-speaker** conversational audio from text.
-
-**Model variants:**
-- **Long-form multi-speaker model**: Up to 90 minutes with 4 distinct speakers
-- **[Realtime streaming TTS](docs/vibevoice-realtime-0.5b.md)**: ~300ms first audio latency, streaming text input
-
-For more details, see the [Project Page](https://microsoft.github.io/VibeVoice) and [Technical Report](https://arxiv.org/pdf/2508.19205).
-
-## Risks and Limitations
-
-- English and Chinese only
-- Potential for deepfakes - use responsibly
-- Research purposes only
-- See full details in [Technical Report](https://arxiv.org/pdf/2508.19205)
 
 ---
 
-# 中文
+## ⚙️ Configuration
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Figures/VibeVoice_logo_white.png">
-  <img src="Figures/VibeVoice_logo.png" alt="VibeVoice Logo" width="300">
-</picture>
-</div>
+### Environment Variables
 
-## 🚀 Docker 快速启动（推荐）
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `MODEL_PATH` | Path to model directory | `./models/VibeVoice-Realtime-0.5B` |
+| `MODEL_DEVICE` | Device to run model on | `cuda` |
+| `OPTIMIZE_FOR_SPEED` | Enable speed optimizations | `1` |
+| `PYTORCH_CUDA_ALLOC_CONF` | CUDA memory config | `expandable_segments:True` |
 
-使用我们的一体化 Docker 镜像是最简单的运行方式：
+### Docker Environment Variables
 
 ```bash
-# 拉取镜像
-docker pull neosun/vibevoice-allinone:latest
-
-# 运行服务（支持所有 IP 访问）
-docker run -d --name vibevoice --gpus all -p 0.0.0.0:8765:8765 neosun/vibevoice-allinone:latest
+docker run -d \
+  --name vibevoice \
+  --gpus all \
+  -p 8765:8765 \
+  -e MODEL_DEVICE=cuda \
+  -e OPTIMIZE_FOR_SPEED=1 \
+  neosun/vibevoice-allinone:latest
 ```
 
-**访问服务：**
-- Web 界面：`http://你的服务器IP:8765`
-- WebSocket API：`ws://你的服务器IP:8765/stream`
-- 配置 API：`http://你的服务器IP:8765/config`
+### WebSocket Parameters
 
-**系统要求：**
-- 支持 CUDA 的 NVIDIA GPU
-- 安装了 NVIDIA Container Toolkit 的 Docker
-- 至少 8GB 显存
+| Parameter | Type | Description | Default |
+|-----------|------|-------------|---------|
+| `text` | string | Text to synthesize | Required |
+| `voice` | string | Voice preset name | `en-Carter_man` |
+| `cfg` | float | Classifier-free guidance scale | `1.5` |
+| `steps` | int | Inference steps (1-10) | `5` |
 
-**包含内容：**
-- VibeVoice-Realtime-0.5B 模型（已预下载）
-- 所有依赖和优化
-- 7 种语音预设
-- 实时 TTS 的 WebSocket 服务器
+---
 
-## 📡 API 使用方法
+## 📁 Project Structure
 
-### WebSocket API
+```
+VibeVoice/
+├── vibevoice/              # Core library
+│   ├── modular/           # Model implementations
+│   ├── processor/         # Text and audio processors
+│   ├── schedule/          # Diffusion schedulers
+│   └── configs/           # Model configurations
+├── demo/                  # Demo applications
+│   ├── web/              # Web interface
+│   ├── voices/           # Voice presets
+│   └── vibevoice_realtime_demo.py  # WebSocket server
+├── docs/                  # Documentation
+├── Dockerfile.allinone    # All-in-one Docker image
+├── docker-compose.allinone.yml
+└── README.md
+```
 
-连接到 `ws://你的服务器IP:8765/stream`，使用查询参数：
+---
+
+## 🛠️ Tech Stack
+
+- **Deep Learning**: PyTorch, Transformers, Diffusers
+- **Audio Processing**: LibROSA, NumPy, SciPy
+- **Web Framework**: FastAPI, WebSockets
+- **Model Architecture**: Flow-matching diffusion, ConvNeXt blocks
+- **Deployment**: Docker, NVIDIA CUDA
+- **Model Hub**: Hugging Face
+
+---
+
+## 🔧 Advanced Usage
+
+### CPU Mode
+
+```bash
+# Run on CPU (slower but no GPU required)
+python demo/vibevoice_realtime_demo.py \
+  --model_path ./models/VibeVoice-Realtime-0.5B \
+  --device cpu \
+  --port 8765
+```
+
+### Custom Voice Presets
+
+Place your voice prompt files in `demo/voices/streaming_model/`:
+```
+demo/voices/streaming_model/
+├── my-custom-voice.npy
+└── another-voice.npy
+```
+
+### Integration with LLMs
 
 ```python
 import asyncio
 import websockets
-import json
-from urllib.parse import urlencode
 
-async def test_tts():
-    params = {
-        "text": "你好，我是 VibeVoice。",
-        "voice": "en-Carter_man",  # 可用语音：查看 /config
-        "cfg": "1.5",              # 分类器自由引导比例
-        "steps": "5"               # 推理步数
-    }
-    uri = f'ws://你的服务器IP:8765/stream?{urlencode(params)}'
+async def stream_llm_to_tts(llm_stream):
+    """Stream LLM output directly to TTS"""
+    uri = 'ws://localhost:8765/stream?voice=en-Carter_man'
     
     async with websockets.connect(uri) as ws:
+        async for token in llm_stream:
+            # Send each token as it arrives
+            await ws.send(json.dumps({"text": token}))
+        
+        # Signal end of text
+        await ws.send(json.dumps({"text": "", "end": True}))
+        
+        # Receive audio chunks
         async for message in ws:
             if isinstance(message, bytes):
-                # 音频数据（16位 PCM，24kHz）
-                print(f"收到音频块：{len(message)} 字节")
-            elif isinstance(message, str):
-                data = json.loads(message)
-                if data.get("type") == "done":
-                    print("生成完成！")
-                    break
-
-asyncio.run(test_tts())
+                yield message  # Audio chunk
 ```
-
-### 可用语音
-
-查询可用语音：
-```bash
-curl http://你的服务器IP:8765/config
-```
-
-### 使用 curl + websocat 测试
-
-```bash
-# 安装 websocat
-# Ubuntu/Debian: apt install websocat
-# macOS: brew install websocat
-
-# 测试 WebSocket 连接
-echo '{"text":"你好世界","voice":"en-Carter_man"}' | \
-  websocat "ws://你的服务器IP:8765/stream?text=你好世界&voice=en-Carter_man"
-```
-
-## 📰 新闻
-
-**2025-12-07：** 🐳 在 Docker Hub 发布一体化 Docker 镜像，便于部署。
-
-**2025-12-03：** 📣 开源 [VibeVoice‑Realtime‑0.5B](docs/vibevoice-realtime-0.5b.md)，支持流式文本输入和长文本语音生成的实时文本转语音模型。
-
-## 概述
-
-VibeVoice 是一个用于从文本生成**富有表现力**、**长篇**、**多说话人**对话音频的新型框架。
-
-**模型变体：**
-- **长篇多说话人模型**：最长 90 分钟，支持 4 个不同说话人
-- **[实时流式 TTS](docs/vibevoice-realtime-0.5b.md)**：首个音频延迟约 300ms，支持流式文本输入
-
-更多详情请参见[项目页面](https://microsoft.github.io/VibeVoice)和[技术报告](https://arxiv.org/pdf/2508.19205)。
-
-## 风险和限制
-
-- 仅支持英语和中文
-- 可能被用于深度伪造 - 请负责任使用
-- 仅用于研究目的
-- 详见[技术报告](https://arxiv.org/pdf/2508.19205)
 
 ---
 
-# 日本語
+## 📊 Performance Benchmarks
+
+| Metric | Value |
+|--------|-------|
+| First Audio Latency | ~300ms |
+| Real-time Factor (RTF) | 0.05-0.1 (GPU) |
+| Audio Quality | 24kHz, 16-bit PCM |
+| Model Size | 0.5B parameters |
+| GPU Memory | ~4GB (inference) |
+| Max Generation Length | ~10 minutes (streaming) |
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please follow these steps:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+**Contribution Guidelines:**
+- Follow PEP 8 style guide
+- Add tests for new features
+- Update documentation
+- Ensure all tests pass
+
+---
+
+## 📝 Changelog
+
+### Version 0.0.1 (2025-12-07)
+- ✨ Initial release with VibeVoice-Realtime-0.5B model
+- 🐳 Docker all-in-one image
+- 🔌 WebSocket streaming API
+- 🌐 Multi-language web interface
+- 📚 Comprehensive documentation
+
+### Upcoming Features
+- [ ] More voice presets
+- [ ] Streaming text input during generation
+- [ ] Multi-speaker long-form models
+- [ ] Chinese language support
+- [ ] Voice cloning capabilities
+
+---
+
+## ⚠️ Risks and Limitations
+
+- **Language Support**: Currently optimized for English; Chinese support is experimental
+- **Deepfake Risks**: This technology can be misused for creating deepfakes. Use responsibly and ethically
+- **Research Purpose**: This project is intended for research and educational purposes
+- **Voice Customization**: Voice prompts are embedded; custom voice cloning requires additional setup
+- **Single Speaker**: Real-time model supports only one speaker at a time
+
+For detailed risk assessment, see the [Technical Report](https://arxiv.org/pdf/2508.19205).
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 📚 Citation
+
+If you use VibeVoice in your research, please cite:
+
+```bibtex
+@article{vibevoice2025,
+  title={VibeVoice: Expressive Long-Form Multi-Speaker Text-to-Speech},
+  author={VibeVoice Team},
+  journal={arXiv preprint arXiv:2508.19205},
+  year={2025}
+}
+```
+
+---
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=neosun100/VibeVoice&type=Date)](https://star-history.com/#neosun100/VibeVoice)
+
+---
+
+## 📱 Follow Us
 
 <div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Figures/VibeVoice_logo_white.png">
-  <img src="Figures/VibeVoice_logo.png" alt="VibeVoice Logo" width="300">
-</picture>
+
+![WeChat Official Account](https://img.aws.xin/uPic/扫码_搜索联合传播样式-标准色版.png)
+
+**Scan to follow our WeChat Official Account**
+
 </div>
 
-## 🚀 Docker クイックスタート（推奨）
-
-オールインワン Docker イメージを使用するのが最も簡単な方法です：
-
-```bash
-# イメージをプル
-docker pull neosun/vibevoice-allinone:latest
-
-# サービスを実行（すべての IP からアクセス可能）
-docker run -d --name vibevoice --gpus all -p 0.0.0.0:8765:8765 neosun/vibevoice-allinone:latest
-```
-
-**サービスへのアクセス：**
-- Web インターフェース：`http://サーバーIP:8765`
-- WebSocket API：`ws://サーバーIP:8765/stream`
-- 設定 API：`http://サーバーIP:8765/config`
-
-**必要要件：**
-- CUDA 対応の NVIDIA GPU
-- NVIDIA Container Toolkit がインストールされた Docker
-- 最低 8GB の GPU メモリ
-
-**含まれるもの：**
-- VibeVoice-Realtime-0.5B モデル（事前ダウンロード済み）
-- すべての依存関係と最適化
-- 7 つの音声プリセット
-- リアルタイム TTS 用 WebSocket サーバー
-
-## 📡 API の使用方法
-
-### WebSocket API
-
-`ws://サーバーIP:8765/stream` に接続し、クエリパラメータを使用：
-
-```python
-import asyncio
-import websockets
-import json
-from urllib.parse import urlencode
-
-async def test_tts():
-    params = {
-        "text": "こんにちは、VibeVoice です。",
-        "voice": "en-Carter_man",  # 利用可能な音声：/config を参照
-        "cfg": "1.5",              # 分類器フリーガイダンススケール
-        "steps": "5"               # 推論ステップ数
-    }
-    uri = f'ws://サーバーIP:8765/stream?{urlencode(params)}'
-    
-    async with websockets.connect(uri) as ws:
-        async for message in ws:
-            if isinstance(message, bytes):
-                # オーディオデータ（16ビット PCM、24kHz）
-                print(f"オーディオチャンクを受信：{len(message)} バイト")
-            elif isinstance(message, str):
-                data = json.loads(message)
-                if data.get("type") == "done":
-                    print("生成完了！")
-                    break
-
-asyncio.run(test_tts())
-```
-
-### 利用可能な音声
-
-利用可能な音声を照会：
-```bash
-curl http://サーバーIP:8765/config
-```
-
-## 📰 ニュース
-
-**2025-12-07：** 🐳 簡単なデプロイのため、Docker Hub にオールインワン Docker イメージをリリース。
-
-**2025-12-03：** 📣 ストリーミングテキスト入力と長文音声生成をサポートするリアルタイムテキスト読み上げモデル [VibeVoice‑Realtime‑0.5B](docs/vibevoice-realtime-0.5b.md) をオープンソース化。
-
-## 概要
-
-VibeVoice は、テキストから**表現豊かな**、**長編**、**複数話者**の会話音声を生成する新しいフレームワークです。
-
-詳細は[プロジェクトページ](https://microsoft.github.io/VibeVoice)と[技術レポート](https://arxiv.org/pdf/2508.19205)をご覧ください。
-
 ---
 
-# 한국어
+## 🙏 Acknowledgments
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Figures/VibeVoice_logo_white.png">
-  <img src="Figures/VibeVoice_logo.png" alt="VibeVoice Logo" width="300">
-</picture>
-</div>
-
-## 🚀 Docker 빠른 시작 (권장)
-
-올인원 Docker 이미지를 사용하는 것이 가장 쉬운 방법입니다:
-
-```bash
-# 이미지 가져오기
-docker pull neosun/vibevoice-allinone:latest
-
-# 서비스 실행 (모든 IP에서 접근 가능)
-docker run -d --name vibevoice --gpus all -p 0.0.0.0:8765:8765 neosun/vibevoice-allinone:latest
-```
-
-**서비스 접근:**
-- 웹 인터페이스: `http://서버IP:8765`
-- WebSocket API: `ws://서버IP:8765/stream`
-- 설정 API: `http://서버IP:8765/config`
-
-**요구 사항:**
-- CUDA 지원 NVIDIA GPU
-- NVIDIA Container Toolkit이 설치된 Docker
-- 최소 8GB GPU 메모리
-
-**포함 내용:**
-- VibeVoice-Realtime-0.5B 모델 (사전 다운로드됨)
-- 모든 종속성 및 최적화
-- 7개의 음성 프리셋
-- 실시간 TTS용 WebSocket 서버
-
-## 📡 API 사용 방법
-
-### WebSocket API
-
-`ws://서버IP:8765/stream`에 연결하고 쿼리 매개변수 사용:
-
-```python
-import asyncio
-import websockets
-import json
-from urllib.parse import urlencode
-
-async def test_tts():
-    params = {
-        "text": "안녕하세요, VibeVoice입니다.",
-        "voice": "en-Carter_man",  # 사용 가능한 음성: /config 참조
-        "cfg": "1.5",              # 분류기 자유 가이던스 스케일
-        "steps": "5"               # 추론 단계
-    }
-    uri = f'ws://서버IP:8765/stream?{urlencode(params)}'
-    
-    async with websockets.connect(uri) as ws:
-        async for message in ws:
-            if isinstance(message, bytes):
-                # 오디오 데이터 (16비트 PCM, 24kHz)
-                print(f"오디오 청크 수신: {len(message)} 바이트")
-            elif isinstance(message, str):
-                data = json.loads(message)
-                if data.get("type") == "done":
-                    print("생성 완료!")
-                    break
-
-asyncio.run(test_tts())
-```
-
-### 사용 가능한 음성
-
-사용 가능한 음성 조회:
-```bash
-curl http://서버IP:8765/config
-```
-
-## 📰 뉴스
-
-**2025-12-07:** 🐳 쉬운 배포를 위해 Docker Hub에 올인원 Docker 이미지 출시.
-
-**2025-12-03:** 📣 스트리밍 텍스트 입력과 긴 형식의 음성 생성을 지원하는 실시간 텍스트 음성 변환 모델 [VibeVoice‑Realtime‑0.5B](docs/vibevoice-realtime-0.5b.md) 오픈소스 공개.
-
-## 개요
-
-VibeVoice는 텍스트에서 **표현력 있는**, **긴 형식의**, **다중 화자** 대화 오디오를 생성하는 새로운 프레임워크입니다.
-
-자세한 내용은 [프로젝트 페이지](https://microsoft.github.io/VibeVoice) 및 [기술 보고서](https://arxiv.org/pdf/2508.19205)를 참조하세요.
+- Original VibeVoice research by Microsoft Research
+- Hugging Face for model hosting
+- Open-source community for contributions
 
 ---
 
 <div align="center">
 
-**License:** MIT | **Citation:** See [Technical Report](https://arxiv.org/pdf/2508.19205)
+**Made with ❤️ by the VibeVoice Community**
+
+[Report Bug](https://github.com/neosun100/VibeVoice/issues) · [Request Feature](https://github.com/neosun100/VibeVoice/issues) · [Documentation](https://github.com/neosun100/VibeVoice/tree/main/docs)
 
 </div>

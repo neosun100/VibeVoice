@@ -1,0 +1,219 @@
+asyncapi: 3.0.0
+info:
+  title: VibeVoice Realtime TTS API
+  version: 1.0.0
+  description: |
+    VibeVoice Realtime Text-to-Speech WebSocket API
+    
+    Real-time streaming TTS service that converts text to speech with ~300ms latency.
+    Supports 7 different voices and configurable quality settings.
+    
+    ## Features
+    - Real-time streaming audio output
+    - Multiple voice options (7 voices)
+    - Configurable inference steps (quality vs speed)
+    - CFG scale control for audio clarity
+    - 24kHz PCM16 mono audio output
+    
+  contact:
+    name: VibeVoice Support
+    url: https://github.com/microsoft/VibeVoice
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  production:
+    host: vibe-voice.aws.xin
+    protocol: wss
+    description: Production server (HTTPS/WSS)
+    security:
+      - httpBasic: []
+  local:
+    host: localhost:8765
+    protocol: ws
+    description: Local development server
+
+channels:
+  /stream:
+    address: /stream
+    messages:
+      audioChunk:
+        $ref: '#/components/messages/AudioChunk'
+      error:
+        $ref: '#/components/messages/Error'
+    description: |
+      WebSocket endpoint for real-time TTS streaming.
+      
+      ## Connection
+      Connect with query parameters to configure the TTS request.
+      
+      ## Flow
+      1. Client connects with text and parameters
+      2. Server streams audio chunks as binary data
+      3. Connection closes when generation completes
+      
+      ## Audio Format
+      - Sample Rate: 24000 Hz
+      - Format: PCM16 (16-bit signed integer)
+      - Channels: Mono
+      - Encoding: Little-endian
+    parameters:
+      text:
+        description: Text to convert to speech (URL encoded)
+        schema:
+          type: string
+          example: "Hello, this is VibeVoice TTS"
+      cfg:
+        description: CFG scale for audio clarity (1.0-3.0, default 1.5)
+        schema:
+          type: number
+          minimum: 1.0
+          maximum: 3.0
+          default: 1.5
+      steps:
+        description: Inference steps (5=fast, 10=balanced, 20=quality)
+        schema:
+          type: integer
+          enum: [5, 10, 20]
+          default: 5
+      voice:
+        description: Voice preset name
+        schema:
+          type: string
+          enum:
+            - en-Carter_man
+            - en-Davis_man
+            - en-Emma_woman
+            - en-Frank_man
+            - en-Grace_woman
+            - en-Mike_man
+            - in-Samuel_man
+          default: en-Carter_man
+
+  /config:
+    address: /config
+    messages:
+      configResponse:
+        $ref: '#/components/messages/ConfigResponse'
+    description: |
+      HTTP GET endpoint to retrieve available voices and configuration.
+      
+      Returns a JSON object with available voice options.
+
+components:
+  messages:
+    AudioChunk:
+      name: AudioChunk
+      title: Audio Chunk
+      summary: Binary audio data chunk
+      contentType: application/octet-stream
+      payload:
+        type: string
+        format: binary
+        description: |
+          Raw PCM16 audio data (16-bit signed integer, little-endian)
+          Sample rate: 24000 Hz, Mono channel
+          
+          To play in browser:
+          ```javascript
+          const audioContext = new AudioContext({sampleRate: 24000});
+          const int16Array = new Int16Array(event.data);
+          const float32Array = new Float32Array(int16Array.length);
+          for (let i = 0; i < int16Array.length; i++) {
+            float32Array[i] = int16Array[i] / 32768.0;
+          }
+          const audioBuffer = audioContext.createBuffer(1, float32Array.length, 24000);
+          audioBuffer.getChannelData(0).set(float32Array);
+          ```
+    
+    Error:
+      name: Error
+      title: Error Message
+      summary: Error response from server
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          error:
+            type: string
+            description: Error message
+        example:
+          error: "Empty text"
+    
+    ConfigResponse:
+      name: ConfigResponse
+      title: Configuration Response
+      summary: Available voices and settings
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          voices:
+            type: array
+            items:
+              type: string
+            description: List of available voice presets
+          default_voice:
+            type: string
+            description: Default voice preset name
+        example:
+          voices:
+            - en-Carter_man
+            - en-Davis_man
+            - en-Emma_woman
+            - en-Frank_man
+            - en-Grace_woman
+            - en-Mike_man
+            - in-Samuel_man
+          default_voice: en-Carter_man
+
+  securitySchemes:
+    httpBasic:
+      type: httpApiKey
+      description: HTTP Basic Authentication (production only)
+
+operations:
+  streamTTS:
+    action: receive
+    channel:
+      $ref: '#/channels/~1stream'
+    summary: Stream text-to-speech audio
+    description: |
+      Connect to the WebSocket endpoint with text and parameters to receive
+      streaming audio output.
+      
+      ## Example URLs
+      
+      ### Basic
+      ```
+      ws://localhost:8765/stream?text=Hello%20World&cfg=1.5&steps=5
+      ```
+      
+      ### With Voice
+      ```
+      ws://localhost:8765/stream?text=Hello&cfg=1.5&steps=5&voice=en-Emma_woman
+      ```
+      
+      ### High Quality
+      ```
+      ws://localhost:8765/stream?text=Hello&cfg=2.0&steps=20&voice=en-Carter_man
+      ```
+    messages:
+      - $ref: '#/components/messages/AudioChunk'
+      - $ref: '#/components/messages/Error'
+
+  getConfig:
+    action: receive
+    channel:
+      $ref: '#/channels/~1config'
+    summary: Get available voices
+    description: |
+      HTTP GET request to retrieve configuration including available voices.
+      
+      ## Example
+      ```bash
+      curl http://localhost:8765/config
+      ```
+    messages:
+      - $ref: '#/components/messages/ConfigResponse'

@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeVoice API Documentation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .header {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+        .method {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .ws { background: #28a745; color: white; }
+        .get { background: #007bff; color: white; }
+        code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .param-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        .param-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        .param-table tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .required { background: #dc3545; color: white; }
+        .optional { background: #6c757d; color: white; }
+        .example-box {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        .tester {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .tester input, .tester select, .tester button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 1em;
+        }
+        .tester button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .tester button:hover {
+            background: #764ba2;
+        }
+        #testResult {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎙️ VibeVoice API Documentation</h1>
+            <p class="subtitle">Real-time Text-to-Speech WebSocket API</p>
+        </div>
+
+        <div class="section">
+            <h2>📡 WebSocket Endpoint</h2>
+            
+            <div class="endpoint">
+                <span class="method ws">WS</span>
+                <code>/stream</code>
+            </div>
+
+            <p>Real-time streaming TTS endpoint. Connect with query parameters to receive audio chunks.</p>
+
+            <h3>Query Parameters</h3>
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Default</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>text</code></td>
+                        <td>string</td>
+                        <td><span class="badge required">Required</span></td>
+                        <td>-</td>
+                        <td>Text to convert to speech (URL encoded)</td>
+                    </tr>
+                    <tr>
+                        <td><code>cfg</code></td>
+                        <td>number</td>
+                        <td><span class="badge optional">Optional</span></td>
+                        <td>1.5</td>
+                        <td>CFG scale (1.0-3.0). Higher = clearer but slower</td>
+                    </tr>
+                    <tr>
+                        <td><code>steps</code></td>
+                        <td>integer</td>
+                        <td><span class="badge optional">Optional</span></td>
+                        <td>5</td>
+                        <td>Inference steps: 5 (fast), 10 (balanced), 20 (quality)</td>
+                    </tr>
+                    <tr>
+                        <td><code>voice</code></td>
+                        <td>string</td>
+                        <td><span class="badge optional">Optional</span></td>
+                        <td>en-Carter_man</td>
+                        <td>Voice preset name (see /config for options)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Response Format</h3>
+            <p><strong>Content-Type:</strong> <code>application/octet-stream</code></p>
+            <p><strong>Audio Format:</strong> PCM16, 24000 Hz, Mono, Little-endian</p>
+
+            <div class="example-box">
+                <strong>📝 Example Connection URLs:</strong>
+                <pre>// Basic
+ws://localhost:8765/stream?text=Hello%20World&cfg=1.5&steps=5
+
+// With specific voice
+ws://localhost:8765/stream?text=Hello&voice=en-Emma_woman&cfg=1.5&steps=5
+
+// High quality
+ws://localhost:8765/stream?text=Hello&cfg=2.0&steps=20&voice=en-Carter_man</pre>
+            </div>
+
+            <h3>JavaScript Example</h3>
+            <pre>const text = encodeURIComponent("Hello, this is VibeVoice!");
+const ws = new WebSocket(
+  `ws://localhost:8765/stream?text=${text}&cfg=1.5&steps=5&voice=en-Carter_man`
+);
+
+const audioContext = new AudioContext({sampleRate: 24000});
+const audioChunks = [];
+
+ws.binaryType = 'arraybuffer';
+
+ws.onmessage = async (event) => {
+  const int16Array = new Int16Array(event.data);
+  
+  // Convert to Float32 for Web Audio API
+  const float32Array = new Float32Array(int16Array.length);
+  for (let i = 0; i < int16Array.length; i++) {
+    float32Array[i] = int16Array[i] / 32768.0;
+  }
+  
+  // Create and play audio buffer
+  const audioBuffer = audioContext.createBuffer(1, float32Array.length, 24000);
+  audioBuffer.getChannelData(0).set(float32Array);
+  
+  const source = audioContext.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(audioContext.destination);
+  source.start();
+};
+
+ws.onerror = (error) => console.error('WebSocket error:', error);
+ws.onclose = () => console.log('Connection closed');</pre>
+
+            <h3>Python Example</h3>
+            <pre>import asyncio
+import websockets
+import numpy as np
+from urllib.parse import urlencode
+
+async def tts_stream(text, cfg=1.5, steps=5, voice="en-Carter_man"):
+    params = urlencode({
+        'text': text,
+        'cfg': cfg,
+        'steps': steps,
+        'voice': voice
+    })
+    
+    uri = f"ws://localhost:8765/stream?{params}"
+    
+    async with websockets.connect(uri) as ws:
+        audio_chunks = []
+        
+        async for message in ws:
+            # Binary audio data
+            audio_data = np.frombuffer(message, dtype=np.int16)
+            audio_chunks.append(audio_data)
+        
+        # Concatenate all chunks
+        full_audio = np.concatenate(audio_chunks)
+        return full_audio
+
+# Usage
+audio = asyncio.run(tts_stream("Hello, this is VibeVoice!"))</pre>
+        </div>
+
+        <div class="section">
+            <h2>🔧 HTTP Endpoint</h2>
+            
+            <div class="endpoint">
+                <span class="method get">GET</span>
+                <code>/config</code>
+            </div>
+
+            <p>Retrieve available voice options and configuration.</p>
+
+            <h3>Response</h3>
+            <pre>{
+  "voices": [
+    "en-Carter_man",
+    "en-Davis_man",
+    "en-Emma_woman",
+    "en-Frank_man",
+    "en-Grace_woman",
+    "en-Mike_man",
+    "in-Samuel_man"
+  ],
+  "default_voice": "en-Carter_man"
+}</pre>
+
+            <h3>cURL Example</h3>
+            <pre>curl http://localhost:8765/config</pre>
+        </div>
+
+        <div class="section">
+            <h2>🎤 Available Voices</h2>
+            
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Voice Name</th>
+                        <th>Gender</th>
+                        <th>Language</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>en-Carter_man</code></td>
+                        <td>Male</td>
+                        <td>English</td>
+                        <td>Default voice, clear and professional</td>
+                    </tr>
+                    <tr>
+                        <td><code>en-Davis_man</code></td>
+                        <td>Male</td>
+                        <td>English</td>
+                        <td>Deep and authoritative</td>
+                    </tr>
+                    <tr>
+                        <td><code>en-Emma_woman</code></td>
+                        <td>Female</td>
+                        <td>English</td>
+                        <td>Warm and friendly</td>
+                    </tr>
+                    <tr>
+                        <td><code>en-Frank_man</code></td>
+                        <td>Male</td>
+                        <td>English</td>
+                        <td>Energetic and dynamic</td>
+                    </tr>
+                    <tr>
+                        <td><code>en-Grace_woman</code></td>
+                        <td>Female</td>
+                        <td>English</td>
+                        <td>Soft and gentle</td>
+                    </tr>
+                    <tr>
+                        <td><code>en-Mike_man</code></td>
+                        <td>Male</td>
+                        <td>English</td>
+                        <td>Casual and conversational</td>
+                    </tr>
+                    <tr>
+                        <td><code>in-Samuel_man</code></td>
+                        <td>Male</td>
+                        <td>International</td>
+                        <td>Multilingual support</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>⚙️ Performance Parameters</h2>
+            
+            <h3>Inference Steps</h3>
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Value</th>
+                        <th>Quality</th>
+                        <th>Speed</th>
+                        <th>Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>5</code></td>
+                        <td>Good</td>
+                        <td>Fast (~300ms latency)</td>
+                        <td>Real-time conversation, live streaming</td>
+                    </tr>
+                    <tr>
+                        <td><code>10</code></td>
+                        <td>Better</td>
+                        <td>Medium</td>
+                        <td>Balanced quality and speed</td>
+                    </tr>
+                    <tr>
+                        <td><code>20</code></td>
+                        <td>Best</td>
+                        <td>Slower</td>
+                        <td>High-quality audio production</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>CFG Scale</h3>
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Range</th>
+                        <th>Effect</th>
+                        <th>Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>1.0 - 1.5</code></td>
+                        <td>Natural, faster</td>
+                        <td>Default, most use cases</td>
+                    </tr>
+                    <tr>
+                        <td><code>1.5 - 2.5</code></td>
+                        <td>Clearer, balanced</td>
+                        <td>Professional narration</td>
+                    </tr>
+                    <tr>
+                        <td><code>2.5 - 3.0</code></td>
+                        <td>Very clear, slower</td>
+                        <td>Maximum clarity needed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>🧪 Interactive Tester</h2>
+            
+            <div class="tester">
+                <h3>Test WebSocket Connection</h3>
+                <div>
+                    <label>Text:</label><br>
+                    <input type="text" id="testText" value="Hello, this is VibeVoice!" style="width: 100%; max-width: 500px;">
+                </div>
+                <div>
+                    <label>Voice:</label>
+                    <select id="testVoice">
+                        <option value="en-Carter_man">en-Carter_man (Default)</option>
+                        <option value="en-Davis_man">en-Davis_man</option>
+                        <option value="en-Emma_woman">en-Emma_woman</option>
+                        <option value="en-Frank_man">en-Frank_man</option>
+                        <option value="en-Grace_woman">en-Grace_woman</option>
+                        <option value="en-Mike_man">en-Mike_man</option>
+                        <option value="in-Samuel_man">in-Samuel_man</option>
+                    </select>
+                    
+                    <label>CFG:</label>
+                    <input type="number" id="testCfg" value="1.5" min="1.0" max="3.0" step="0.1" style="width: 80px;">
+                    
+                    <label>Steps:</label>
+                    <select id="testSteps">
+                        <option value="5" selected>5 (Fast)</option>
+                        <option value="10">10 (Balanced)</option>
+                        <option value="20">20 (Quality)</option>
+                    </select>
+                </div>
+                <div>
+                    <button onclick="testConnection()">🔗 Test Connection</button>
+                    <button onclick="testAndPlay()">▶️ Test & Play Audio</button>
+                </div>
+                <div id="testResult"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Technical Specifications</h2>
+            
+            <h3>Audio Format</h3>
+            <ul>
+                <li><strong>Sample Rate:</strong> 24000 Hz</li>
+                <li><strong>Format:</strong> PCM16 (16-bit signed integer)</li>
+                <li><strong>Channels:</strong> Mono</li>
+                <li><strong>Byte Order:</strong> Little-endian</li>
+            </ul>
+
+            <h3>Performance Metrics</h3>
+            <ul>
+                <li><strong>First Byte Latency:</strong> ~300ms</li>
+                <li><strong>Real-time Factor:</strong> 1.5-2.0x</li>
+                <li><strong>Inference Speed:</strong> 16-51 it/s (audio generation)</li>
+                <li><strong>GPU Utilization:</strong> 100% during inference</li>
+            </ul>
+
+            <h3>Resource Requirements</h3>
+            <ul>
+                <li><strong>Minimum GPU Memory:</strong> 2GB</li>
+                <li><strong>Recommended GPU Memory:</strong> 4GB+</li>
+                <li><strong>GPU:</strong> NVIDIA with CUDA support</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🔗 Server Information</h2>
+            
+            <h3>Local Development</h3>
+            <ul>
+                <li><strong>WebSocket:</strong> <code>ws://localhost:8765/stream</code></li>
+                <li><strong>HTTP:</strong> <code>http://localhost:8765/config</code></li>
+            </ul>
+
+            <h3>Production</h3>
+            <ul>
+                <li><strong>WebSocket:</strong> <code>wss://vibe-voice.aws.xin/stream</code></li>
+                <li><strong>HTTP:</strong> <code>https://vibe-voice.aws.xin/config</code></li>
+                <li><strong>Authentication:</strong> HTTP Basic Auth required</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function testConnection() {
+            const text = encodeURIComponent(document.getElementById('testText').value);
+            const voice = document.getElementById('testVoice').value;
+            const cfg = document.getElementById('testCfg').value;
+            const steps = document.getElementById('testSteps').value;
+            
+            const url = `ws://localhost:8765/stream?text=${text}&cfg=${cfg}&steps=${steps}&voice=${voice}`;
+            
+            document.getElementById('testResult').innerHTML = `
+                <strong>🔗 Connection URL:</strong><br>
+                <code style="word-break: break-all;">${url}</code><br><br>
+                <strong>Status:</strong> Connecting...
+            `;
+            
+            const ws = new WebSocket(url);
+            let chunkCount = 0;
+            
+            ws.onopen = () => {
+                document.getElementById('testResult').innerHTML += '<br>✅ Connected!';
+            };
+            
+            ws.onmessage = (event) => {
+                chunkCount++;
+                document.getElementById('testResult').innerHTML = `
+                    <strong>🔗 Connection URL:</strong><br>
+                    <code style="word-break: break-all;">${url}</code><br><br>
+                    <strong>Status:</strong> ✅ Receiving audio chunks...<br>
+                    <strong>Chunks received:</strong> ${chunkCount}
+                `;
+            };
+            
+            ws.onerror = (error) => {
+                document.getElementById('testResult').innerHTML += '<br>❌ Error: ' + error;
+            };
+            
+            ws.onclose = () => {
+                document.getElementById('testResult').innerHTML += `<br>✅ Complete! Received ${chunkCount} audio chunks.`;
+            };
+        }
+        
+        function testAndPlay() {
+            const text = encodeURIComponent(document.getElementById('testText').value);
+            const voice = document.getElementById('testVoice').value;
+            const cfg = document.getElementById('testCfg').value;
+            const steps = document.getElementById('testSteps').value;
+            
+            const url = `ws://localhost:8765/stream?text=${text}&cfg=${cfg}&steps=${steps}&voice=${voice}`;
+            
+            document.getElementById('testResult').innerHTML = `
+                <strong>🔗 Connection URL:</strong><br>
+                <code style="word-break: break-all;">${url}</code><br><br>
+                <strong>Status:</strong> Connecting and preparing audio...
+            `;
+            
+            const ws = new WebSocket(url);
+            const audioContext = new AudioContext({sampleRate: 24000});
+            let chunkCount = 0;
+            let startTime = 0;
+            
+            ws.binaryType = 'arraybuffer';
+            
+            ws.onopen = () => {
+                startTime = Date.now();
+            };
+            
+            ws.onmessage = async (event) => {
+                chunkCount++;
+                const int16Array = new Int16Array(event.data);
+                const float32Array = new Float32Array(int16Array.length);
+                
+                for (let i = 0; i < int16Array.length; i++) {
+                    float32Array[i] = int16Array[i] / 32768.0;
+                }
+                
+                const audioBuffer = audioContext.createBuffer(1, float32Array.length, 24000);
+                audioBuffer.getChannelData(0).set(float32Array);
+                
+                const source = audioContext.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(audioContext.destination);
+                source.start();
+                
+                if (chunkCount === 1) {
+                    const latency = Date.now() - startTime;
+                    document.getElementById('testResult').innerHTML = `
+                        <strong>Status:</strong> ▶️ Playing audio...<br>
+                        <strong>First chunk latency:</strong> ${latency}ms<br>
+                        <strong>Chunks received:</strong> ${chunkCount}
+                    `;
+                } else {
+                    document.getElementById('testResult').innerHTML = `
+                        <strong>Status:</strong> ▶️ Playing audio...<br>
+                        <strong>Chunks received:</strong> ${chunkCount}
+                    `;
+                }
+            };
+            
+            ws.onerror = (error) => {
+                document.getElementById('testResult').innerHTML += '<br>❌ Error occurred';
+            };
+            
+            ws.onclose = () => {
+                document.getElementById('testResult').innerHTML += `<br>✅ Complete! Total chunks: ${chunkCount}`;
+            };
+        }
+    </script>
+</body>
+</html>

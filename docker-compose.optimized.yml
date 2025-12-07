@@ -1,0 +1,30 @@
+services:
+  vibevoice-realtime:
+    build:
+      context: .
+      dockerfile: Dockerfile.optimized
+    image: vibevoice-realtime:optimized
+    container_name: vibevoice-realtime-opt
+    ports:
+      - "8765:8765"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - MODEL_PATH=/app/models/VibeVoice-Realtime-0.5B
+      - MODEL_DEVICE=cuda
+      - OPTIMIZE_FOR_SPEED=1
+    volumes:
+      - ./demo/web:/app/demo/web:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8765/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

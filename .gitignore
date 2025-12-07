@@ -164,6 +164,7 @@ tags
 
 # DS_Store (MacOS)
 .DS_Store
+Thumbs.db
 
 # ruff
 .ruff_cache
@@ -175,3 +176,25 @@ tags
 /checkpoints/
 exp
 .gradio/
+
+# Sensitive files
+*.pem
+*.key
+*.cert
+.env.local
+.env.*.local
+secrets.yml
+secrets.yaml
+
+# Model weights (optional - uncomment if not tracking)
+# *.pt
+# *.pth
+# *.bin
+# *.safetensors
+
+# Generated audio files
+/demo/web/generated/
+/results/
+*.wav
+*.mp3
+*.flac

@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  vibevoice:
+    build: .
+    image: vibevoice:latest
+    container_name: vibevoice-realtime
+    ports:
+      - "8765:8765"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all

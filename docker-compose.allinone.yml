@@ -1,0 +1,25 @@
+services:
+  vibevoice:
+    build:
+      context: .
+      dockerfile: Dockerfile.allinone
+    image: vibevoice-allinone:latest
+    container_name: vibevoice-tts
+    ports:
+      - "8765:8765"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8765/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
