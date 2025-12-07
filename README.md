@@ -101,7 +101,34 @@ https://github.com/user-attachments/assets/a357c4b6-9768-495c-a576-1618f6275727
 
 For more examples, see the [Project Page](https://microsoft.github.io/VibeVoice).
 
+## 🚀 Quick Start with Docker
 
+### All-in-One Docker Image
+
+The easiest way to run VibeVoice is using our all-in-one Docker image with everything pre-configured:
+
+```bash
+# Pull the image from Docker Hub
+docker pull neosun/vibevoice-allinone:latest
+
+# Run with GPU support
+docker run --gpus all -p 8765:8765 neosun/vibevoice-allinone:latest
+```
+
+The service will be available at `http://localhost:8765`
+
+**Requirements:**
+- NVIDIA GPU with CUDA support
+- Docker with NVIDIA Container Toolkit installed
+- At least 8GB GPU memory
+
+**What's included:**
+- VibeVoice-Realtime-0.5B model (pre-downloaded)
+- All dependencies and optimizations
+- WebSocket server for real-time TTS
+- No additional setup required
+
+For advanced usage and API documentation, see [docs/vibevoice-realtime-0.5b.md](docs/vibevoice-realtime-0.5b.md).
 
 ## Risks and limitations
 
